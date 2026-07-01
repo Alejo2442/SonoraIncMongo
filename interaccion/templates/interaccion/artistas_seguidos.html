@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Artistas seguidos — SonoraInc{% endblock %}
+
+{% block content %}
+
+<div style="margin-bottom:1.5rem">
+  <h1 class="page-title" style="margin:0">Artistas</h1>
+</div>
+
+<!-- Buscador -->
+<form method="get" style="margin-bottom:1.5rem;display:flex;gap:.75rem">
+  <input type="text" name="q" value="{{ busqueda }}"
+         placeholder="Buscar artista..." style="max-width:320px">
+  <button type="submit" class="btn btn-secondary">Buscar</button>
+  {% if busqueda %}
+  <a href="{% url 'interaccion:artistas_seguidos' %}" class="btn btn-secondary">✕ Limpiar</a>
+  {% endif %}
+</form>
+
+<!-- Tabla de artistas con acciones de seguimiento -->
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>ID</th><th>Artista</th><th>País</th><th>Productora</th><th>Acciones</th></tr>
+      </thead>
+      <tbody>
+        {% for a in artistas %}
+        <tr>
+          <td class="text-muted">{{ a.idArtista }}</td>
+          <td>
+            <a href="/explorar/artistas/{{ a.idArtista }}/"
+               style="color:var(--text);text-decoration:none;font-weight:600">
+              {{ a.nombreArtista }}
+            </a>
+          </td>
+          <td>{{ a.paisOrigenArtista|default:"—" }}</td>
+          <td>{{ a.nombreProductora|default:"—" }}</td>
+          <td>
+            <form method="post" action="{% url 'interaccion:artista_seguir' a.idArtista %}">
+              {% csrf_token %}
+              {% if a.idArtista in seguidos_ids %}
+              <button type="submit" class="btn btn-sm"
+                      style="background:#1a1a2e;color:#a0a0c0;border:1px solid #444">
+                ✓ Siguiendo
+              </button>
+              {% else %}
+              <button type="submit" class="btn btn-primary btn-sm">
+                + Seguir
+              </button>
+              {% endif %}
+            </form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-muted" style="text-align:center;padding:2rem">
+          No se encontraron artistas.
+        </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

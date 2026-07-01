@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}{{ album.tituloAlbum|default:"Álbum" }} — SonoraInc{% endblock %}
+
+{% block content %}
+
+<!-- Botón volver -->
+<div style="margin-bottom:1.5rem">
+  <a href="/explorar/" class="btn btn-secondary btn-sm">&larr; Inicio</a>
+</div>
+
+{% if album %}
+<!-- ── Cabecera del álbum ── -->
+<div class="card" style="margin-bottom:1.75rem">
+  <div style="display:flex;align-items:center;gap:2rem">
+    <!-- Portada con inicial -->
+    <div style="width:110px;height:110px;border-radius:10px;background:var(--accent);
+                display:flex;align-items:center;justify-content:center;
+                font-size:2.8rem;font-weight:900;color:#000;flex-shrink:0">
+      {{ album.tituloAlbum|first|upper }}
+    </div>
+    <div>
+      <div style="font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:.3rem">
+        Álbum
+      </div>
+      <div style="font-size:1.6rem;font-weight:800;margin-bottom:.3rem">
+        {{ album.tituloAlbum }}
+      </div>
+      <div class="text-muted" style="font-size:.88rem">
+        Lanzamiento: {{ album.fechaLanzamientoAlbum|default:"—" }}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Canciones del álbum ── -->
+<div style="margin-bottom:.75rem;font-size:1rem;font-weight:700">
+  Canciones <span class="text-muted" style="font-size:.85rem">({{ canciones|length }})</span>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>#</th><th>Título</th><th>Duración</th><th>Género</th><th>Acciones</th></tr>
+      </thead>
+      <tbody>
+        {% for c in canciones %}
+        <tr>
+          <td class="text-muted">{{ forloop.counter }}</td>
+          <td><strong>{{ c.tituloCancion }}</strong></td>
+          <td>{{ c.duracionCancion }}</td>
+          <td>{{ c.nombreGenero|default:"—" }}</td>
+          <td>
+            <div class="flex gap-1">
+              <!-- Toggle like -->
+              <form method="post" action="/interaccion/likes/{{ c.idCancion }}/toggle/">
+                {% csrf_token %}
+                <input type="hidden" name="accion" value="dar">
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                {% if c.idCancion in liked_ids %}
+                <button class="btn btn-sm"
+                        style="background:#f5e97a;color:#000;border:1px solid var(--accent);font-weight:700">
+                  ♥ Me gusta
+                </button>
+                {% else %}
+                <button class="btn btn-sm"
+                        style="background:#0d1e14;color:#888;border:1px solid #444">
+                  ♡ Me gusta
+                </button>
+                {% endif %}
+              </form>
+              <!-- Agregar a playlist -->
+              <button onclick="abrirAddPlaylist({{ c.idCancion }})"
+                      class="btn btn-sm btn-secondary">+ Playlist</button>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-muted" style="text-align:center;padding:2rem">
+          Este álbum no tiene canciones registradas.
+        </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% else %}
+<p class="text-muted">Álbum no encontrado.</p>
+{% endif %}
+
+<!-- Modal agregar a playlist -->
+{% include "explorar/_modal_playlist.html" %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function abrirAddPlaylist(idCancion) {
+  document.getElementById('add-pl-cancion').value = idCancion;
+  actualizarAccion();
+  document.getElementById('modal-add-pl').style.display = 'flex';
+}
+function actualizarAccion() {
+  var sel = document.getElementById('add-pl-select');
+  if (sel && sel.value)
+    document.getElementById('form-add-pl').action = '/interaccion/playlists/' + sel.value + '/agregar/';
+}
+</script>
+{% endblock %}

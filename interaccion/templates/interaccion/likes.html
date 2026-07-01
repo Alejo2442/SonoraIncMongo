@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Me gusta — SonoraInc{% endblock %}
+
+{% block content %}
+
+<div class="flex justify-between items-center" style="margin-bottom:1.5rem">
+  <h1 class="page-title" style="margin:0">Me gusta</h1>
+  <button onclick="document.getElementById('modal-rep').style.display='flex'"
+          class="btn btn-secondary">+ Registrar reproducción</button>
+</div>
+
+<!-- Tabla de canciones con like -->
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th><th>Canción</th><th>Duración</th><th>Género</th><th>Álbum</th><th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in likes %}
+        <tr>
+          <td class="text-muted">{{ c.idCancion }}</td>
+          <td><strong>{{ c.tituloCancion }}</strong></td>
+          <td>{{ c.duracionCancion }}</td>
+          <td>{{ c.nombreGenero|default:"—" }}</td>
+          <td>{{ c.tituloAlbum|default:"—" }}</td>
+          <td>
+            <form method="post" action="{% url 'interaccion:like_toggle' c.idCancion %}">
+              {% csrf_token %}
+              <input type="hidden" name="accion" value="quitar">
+              <button type="submit" class="btn btn-sm btn-secondary">Quitar like</button>
+            </form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-muted" style="text-align:center;padding:2rem">
+          No has dado me gusta a ninguna canción todavía.
+        </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal Registrar Reproduccion -->
+<div id="modal-rep" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;align-items:center;justify-content:center">
+  <div class="card" style="width:440px">
+    <div class="flex justify-between items-center" style="margin-bottom:1.25rem">
+      <h2 class="card-title" style="margin:0">Registrar reproducción</h2>
+      <button onclick="document.getElementById('modal-rep').style.display='none'"
+              style="background:none;border:none;color:var(--muted);font-size:1.2rem;cursor:pointer">✕</button>
+    </div>
+    <form method="post" action="{% url 'interaccion:reproduccion_registrar' %}">
+      {% csrf_token %}
+      <div class="form-group">
+        <label>Canción *</label>
+        <select name="id_cancion" required>
+          <option value="">— Selecciona —</option>
+          {% for c in canciones %}
+          <option value="{{ c.idCancion }}">{{ c.tituloCancion }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Duración escuchada (segundos) *</label>
+        <input type="number" name="duracion" placeholder="ej: 180" step="0.1" min="0" required>
+      </div>
+      <div class="flex gap-1 mt-2">
+        <button type="submit" class="btn btn-primary">Registrar</button>
+        <button type="button" onclick="document.getElementById('modal-rep').style.display='none'"
+                class="btn btn-secondary">Cancelar</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

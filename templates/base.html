@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}SonoraInc{% endblock %}</title>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --bg:#0a0a0a;--surface:#111;--surface2:#1a1a1a;
+      --border:#2a2a2a;--accent:#f5c518;--accent-h:#e0b215;
+      --text:#e8e8e8;--muted:#666;--danger:#c0392b;--radius:8px;
+    }
+    html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:15px;line-height:1.6}
+
+    /* ── Navbar (solo si hay sesión) ── */
+    nav{background:var(--surface);border-bottom:1px solid var(--border);padding:0 2rem;height:58px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+    .nav-brand{font-size:1.2rem;font-weight:800;color:#fff;text-decoration:none;letter-spacing:-0.5px}
+    .nav-brand span{color:var(--accent)}
+    .nav-links{display:flex;gap:.2rem;align-items:center}
+    .nav-links a{color:var(--muted);text-decoration:none;padding:.4rem .85rem;border-radius:var(--radius);font-size:.88rem;transition:color .15s,background .15s}
+    .nav-links a:hover{color:var(--text);background:var(--surface2)}
+    .btn-logout{background:transparent;border:1px solid var(--border);color:var(--muted);padding:.35rem .85rem;border-radius:var(--radius);font-size:.88rem;cursor:pointer;transition:all .15s;text-decoration:none}
+    .btn-logout:hover{border-color:var(--danger);color:var(--danger)}
+
+    /* ── Layout general (páginas internas) ── */
+    .container{max-width:1100px;margin:0 auto;padding:2rem 1.5rem}
+
+    /* ── Alertas ── */
+    .alerts{margin-bottom:1.25rem;display:flex;flex-direction:column;gap:.5rem}
+    .alert{padding:.7rem 1rem;border-radius:var(--radius);font-size:.88rem;border-left:3px solid}
+    .alert-error{background:#1e0e0e;border-color:var(--danger);color:#f5a0a0}
+    .alert-success{background:#0d1e14;border-color:var(--accent);color:#f5e97a}
+
+    /* ── Formularios / Cards ── */
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1.75rem}
+    .card-title{font-size:1.1rem;font-weight:600;margin-bottom:1.25rem}
+    .form-group{margin-bottom:1rem}
+    label{display:block;font-size:.78rem;color:var(--muted);margin-bottom:.35rem;text-transform:uppercase;letter-spacing:.03em}
+    input[type=text],input[type=email],input[type=password],input[type=date],input[type=number],select,textarea{width:100%;background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:.6rem .85rem;border-radius:var(--radius);font-size:.9rem;transition:border-color .15s}
+    input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
+
+    /* ── Botones ── */
+    .btn{display:inline-flex;align-items:center;gap:.4rem;padding:.55rem 1.25rem;border-radius:var(--radius);font-size:.9rem;font-weight:600;cursor:pointer;border:none;transition:all .15s;text-decoration:none}
+    .btn-primary{background:var(--accent);color:#000}.btn-primary:hover{background:var(--accent-h)}
+    .btn-secondary{background:var(--surface2);color:var(--text);border:1px solid var(--border)}.btn-secondary:hover{border-color:var(--muted)}
+    .btn-danger{background:#1e0e0e;color:#f5a0a0;border:1px solid var(--danger)}.btn-danger:hover{background:#2a1212}
+    .btn-full{width:100%;justify-content:center}
+    .btn-sm{padding:.3rem .75rem;font-size:.82rem}
+
+    /* ── Tabla ── */
+    .table-wrap{overflow-x:auto}
+    table{width:100%;border-collapse:collapse;font-size:.88rem}
+    th{text-align:left;padding:.55rem .85rem;color:var(--muted);font-weight:500;font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--border)}
+    td{padding:.65rem .85rem;border-bottom:1px solid var(--border)}
+    tr:last-child td{border-bottom:none}
+    tr:hover td{background:var(--surface2)}
+
+    /* ── Utils ── */
+    .page-title{font-size:1.4rem;font-weight:700;margin-bottom:1.5rem}
+    .text-muted{color:var(--muted)}
+    .flex{display:flex}.gap-1{gap:.5rem}.gap-2{gap:1rem}
+    .items-center{align-items:center}.justify-between{justify-content:space-between}
+    .mt-1{margin-top:.5rem}.mt-2{margin-top:1rem}.mt-3{margin-top:1.5rem}
+  </style>
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+{% if request.session.usuario_id %}
+<nav>
+  <a href="/explorar/" class="nav-brand">Sonora<span>Inc</span></a>
+  <div class="nav-links">
+    <a href="/explorar/">Inicio</a>
+    <a href="/explorar/buscar/">Buscar</a>
+    {% if request.session.is_admin %}
+    <a href="/catalogo/">Catálogo</a>
+    {% endif %}
+    <a href="/interaccion/playlists/">Playlists</a>
+    {% if request.session.is_admin %}
+    <a href="/finanzas/suscripciones/">Finanzas</a>
+    <a href="/reportes/">Reportes</a>
+    {% else %}
+    <a href="/finanzas/suscripciones/">Mi plan</a>
+    {% endif %}
+  </div>
+  <div style="display:flex;align-items:center;gap:.5rem">
+    <a href="/usuarios/perfil/" class="btn-logout">Mi perfil</a>
+    <a href="/usuarios/logout/" class="btn-logout">Cerrar sesión</a>
+  </div>
+</nav>
+{% endif %}
+
+{% block full_page %}
+<div class="container">
+  {% if messages %}
+  <div class="alerts">
+    {% for msg in messages %}
+    <div class="alert alert-{{ msg.tags }}">{{ msg }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% block content %}{% endblock %}
+</div>
+{% endblock %}
+
+{% block extra_js %}{% endblock %}
+</body>
+</html>
